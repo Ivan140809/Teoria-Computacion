@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Formulario de viaje</title>
+  <style>
+    label { display: block; margin: 6px 0; }
+    fieldset { margin: 8px 0 12px 24px; }
+  </style>
+</head>
+<body>
+  <form id="formulario" novalidate>
+    <label>1.Nombres <input type="text"></label>
+    <label>2.Apellidos <input type="text"></label>
+    <label>3.Edad <input type="text"></label>
+    <label><input type="checkbox" id="chkBebe"> 4. Viaja con bebé</label>
+
+    <fieldset id="subBebe" hidden>
+      <legend>5. Datos bebe</legend>
+      <label>5.1.Nombres <input type="text"></label>
+      <label>5.2.Apellidos <input type="text"></label>
+      <label>5.3.Edad <input type="text"></label>
+    </fieldset>
+
+     <label><input type="checkbox" id="chkFamilia"> 6. Tiene tarjeta familia frecuente</label>
+    <fieldset id="subFamilia" hidden>
+      <legend>7. Datos tarjeta familia frecuente</legend>
+      <label>7.1. numero de tarjeta <input type="text"></label>
+    </fieldset>
+    <label><input type="checkbox" id="chkViajero"> 8. Tiene tarjeta viajero frecuente</label>
+    <fieldset id="subViajero" hidden>
+      <legend>9. Datos tarjeta viajero frecuente</legend>
+      <label>9.1. numero tarjeta <input type="text"></label>
+      <label><input type="checkbox" id="chkSumaPuntos"> 9.2. Activar suma de puntos</label>
+      <fieldset id="subSumaPuntos" hidden>
+        <label>9.2.1. numero tarjeta <input type="text"></label>
+      </fieldset>
+    
+    </fieldset>
+
+    <p>Descuento a aplicar: <span id="descuento">0%</span></p>
+
+    <button type="submit">Enviar</button>
+    <ul id="errores"></ul>
+  </form>
+
+  <script src="dist/main.js"></script>
+</body>
+</html>
+

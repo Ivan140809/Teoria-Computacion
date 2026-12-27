@@ -1,0 +1,13 @@
+#N canvas 1205 844 1910 466 12;
+#X obj 280 350 bng 46 250 50 0 empty empty empty 17 7 0 10 #fcfcfc #000000 #000000;
+#X obj 370 350 bng 47 250 50 0 empty empty empty 17 7 0 10 #fcfcfc #000000 #000000;
+#X obj 460 350 bng 47 250 50 0 empty empty empty 17 7 0 10 #fcfcfc #000000 #000000;
+#X obj 300 20 bng 15 250 50 0 empty empty empty 17 7 0 10 #fcfcfc #000000 #000000;
+#X obj 780 150 mod;
+#X obj 780 200 select;
+#X obj 780 100 metro;
+#X text 300 410 A;
+#X text 390 410 B;
+#X text 480 410 C;
+#X text 330 20 inicio;
+#X text 760 60 Nodos recomendados;

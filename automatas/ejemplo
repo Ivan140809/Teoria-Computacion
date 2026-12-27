@@ -1,0 +1,247 @@
+"""
+Motor genérico de Autómata Finito Determinista (AFD / DFA).
+
+Un AFD es una 5-tupla M = (Q, Sigma, delta, q0, F).
+Esta clase permite definir CUALQUIER AFD y procesar palabras sobre él,
+sin reescribir la lógica de procesamiento cada vez.
+
+Autor: material de apoyo - Teoria de la Computacion
+"""
+
+from typing import Callable, Optional
+
+
+class AFD:
+    """
+    Autómata Finito Determinista genérico.
+
+    Parámetros de la 5-tupla:
+      Q       : conjunto de estados (set de cualquier objeto hashable, p.ej. str)
+      Sigma   : alfabeto (set de símbolos)
+      delta   : función de transición. Puede darse de dos formas:
+                  (a) un dict {(estado, simbolo): estado}
+                  (b) una función delta(estado, simbolo) -> estado
+      q0      : estado inicial (debe estar en Q)
+      F       : conjunto de estados de aceptación (F subconjunto de Q)
+
+    Manejo de transiciones no definidas (rechazo inmediato):
+      Si una transición (q, a) no está definida en el dict, o el símbolo leído
+      no pertenece a Sigma, la palabra se rechaza en el acto: se corta el
+      procesamiento ahí mismo, sin necesidad de seguir consumiendo símbolos
+      ni de modelar un estado trampa explícito.
+    """
+
+    def __init__(self, Q, Sigma, delta, q0, F):
+        # --- Normalizamos a conjuntos ---
+        self.Q = set(Q)
+        self.Sigma = set(Sigma)
+        self.q0 = q0
+        self.F = set(F)
+
+        # delta puede ser dict o función: unificamos a una función interna
+        if isinstance(delta, dict):
+            self._delta_dict = dict(delta)
+            self._delta_func = None
+        elif callable(delta):
+            self._delta_dict = None
+            self._delta_func = delta
+        else:
+            raise TypeError("delta debe ser un dict {(q,a): q'} o una función.")
+
+        self._validar()
+
+    # ------------------------------------------------------------------ #
+    #  Validaciones (que la definición sea coherente)                    #
+    # ------------------------------------------------------------------ #
+    def _validar(self):
+        if self.q0 not in self.Q:
+            raise ValueError(f"El estado inicial {self.q0!r} no está en Q.")
+        if not self.F.issubset(self.Q):
+            faltan = self.F - self.Q
+            raise ValueError(f"Estados de aceptación fuera de Q: {faltan}")
+
+        # Si delta es un dict, verificamos que use estados y símbolos válidos.
+        if self._delta_dict is not None:
+            for (q, a), destino in self._delta_dict.items():
+                if q not in self.Q:
+                    raise ValueError(f"delta usa un estado origen inválido: {q!r}")
+                if a not in self.Sigma:
+                    raise ValueError(f"delta usa un símbolo fuera de Sigma: {a!r}")
+                if destino not in self.Q:
+                    raise ValueError(f"delta lleva a un estado inválido: {destino!r}")
+
+    # ------------------------------------------------------------------ #
+    #  Función de transición delta(q, a)                                  #
+    # ------------------------------------------------------------------ #
+    def delta(self, estado, simbolo):
+        """
+        Aplica la función de transición a UN símbolo.
+        Devuelve el nuevo estado, o None si la transición no está definida
+        (lo que implica rechazo inmediato de la palabra).
+        """
+        if self._delta_dict is not None:
+            # Forma (a): buscamos en el diccionario; si no está -> None
+            return self._delta_dict.get((estado, simbolo))
+        else:
+            # Forma (b): usamos la función provista
+            return self._delta_func(estado, simbolo)
+
+    # ------------------------------------------------------------------ #
+    #  delta*: procesar una palabra completa                              #
+    # ------------------------------------------------------------------ #
+    def delta_estrella(self, palabra, estado_inicial=None):
+        """
+        Extensión de delta a palabras (delta*).
+        Devuelve el estado final tras leer 'palabra' desde el estado inicial,
+        o None si en algún punto la palabra fue rechazada (símbolo fuera de
+        Sigma o transición no definida), cortando la lectura ahí mismo.
+        """
+        estado = self.q0 if estado_inicial is None else estado_inicial
+        for simbolo in palabra:
+            if simbolo not in self.Sigma:
+                # Símbolo fuera del alfabeto -> rechazo inmediato, se corta la lectura.
+                return None
+            estado = self.delta(estado, simbolo)
+            if estado is None:
+                # Transición no definida -> rechazo inmediato, se corta la lectura.
+                return None
+        return estado
+
+    def acepta(self, palabra):
+        """True si la palabra pertenece a L(M); False en caso contrario."""
+        estado_final = self.delta_estrella(palabra)
+        return estado_final is not None and estado_final in self.F
+
+    # ------------------------------------------------------------------ #
+    #  Traza: útil para depurar y para "ver" el recorrido                 #
+    # ------------------------------------------------------------------ #
+    def traza(self, palabra):
+        """
+        Imprime el recorrido paso a paso, igual que la tabla que hacemos a mano.
+        Devuelve True/False según acepte o no.
+        """
+        print(f"Palabra: {palabra!r}")
+        estado = self.q0
+        print(f"  inicio -> {estado}")
+        for i, simbolo in enumerate(palabra, 1):
+            if simbolo not in self.Sigma:
+                print(f"  paso {i}: símbolo {simbolo!r} NO está en Sigma -> RECHAZO, se corta la lectura")
+                print("  estado final: (no definido)  =>  RECHAZA (no)")
+                print()
+                return False
+            nuevo = self.delta(estado, simbolo)
+            if nuevo is None:
+                print(f"  paso {i}: delta({estado}, {simbolo!r}) NO está definida -> RECHAZO, se corta la lectura")
+                print("  estado final: (no definido)  =>  RECHAZA (no)")
+                print()
+                return False
+            print(f"  paso {i}: delta({estado}, {simbolo!r}) = {nuevo}")
+            estado = nuevo
+        veredicto = estado in self.F
+        print(f"  estado final: {estado}  =>  {'ACEPTA (si)' if veredicto else 'RECHAZA (no)'}")
+        print()
+        return veredicto
+
+
+# ====================================================================== #
+#  EJEMPLOS DE USO                                                        #
+# ====================================================================== #
+if __name__ == "__main__":
+
+    # ---------------------------------------------------------------- #
+    # Ejemplo 1: número PAR de unos sobre Sigma = {0, 1}
+    #   q_par  : llevamos vistos un número par de 1s  (aceptación)
+    #   q_impar: número impar de 1s
+    # ---------------------------------------------------------------- #
+    par_de_unos = AFD(
+        Q={"par", "impar"},
+        Sigma={"0", "1"},
+        delta={
+            ("par",   "0"): "par",
+            ("par",   "1"): "impar",
+            ("impar", "0"): "impar",
+            ("impar", "1"): "par",
+        },
+        q0="par",
+        F={"par"},
+    )
+
+    print("=== Ejemplo 1: número par de unos ===")
+    for w in ["", "11", "101", "1", "0110"]:
+        print(f"  {w!r:8} -> {par_de_unos.acepta(w)}")
+    print()
+
+    # ---------------------------------------------------------------- #
+    # Ejemplo 2: validador de CORREO (el mismo AFD de nuestra clase)
+    #   Alfabeto por CLASES: L=letra, D=dígito, @ y . literales.
+    #   Forma aceptada: (L|D)+ @ (L|D)+ . (L)+
+    # ---------------------------------------------------------------- #
+    correo = AFD(
+        Q={"q0", "q1", "q2", "q3", "q4", "q5"},
+        Sigma={"L", "D", "@", "."},
+        delta={
+            ("q0", "L"): "q1", ("q0", "D"): "q1",
+            ("q1", "L"): "q1", ("q1", "D"): "q1", ("q1", "@"): "q2",
+            ("q2", "L"): "q3", ("q2", "D"): "q3",
+            ("q3", "L"): "q3", ("q3", "D"): "q3", ("q3", "."): "q4",
+            ("q4", "L"): "q5",
+            ("q5", "L"): "q5",
+        },
+        q0="q0",
+        F={"q5"},
+    )
+
+    def a_clases(cadena):
+        """Traduce un correo real a la cadena de clases L/D/@/. que el AFD entiende."""
+        salida = []
+        for c in cadena:
+            if c.isalpha():
+                salida.append("L")
+            elif c.isdigit():
+                salida.append("D")
+            elif c in "@.":
+                salida.append(c)
+            else:
+                salida.append("?")   # cualquier otro -> caerá en la trampa
+        return "".join(salida)
+
+    print("=== Ejemplo 2: validador de correo ===")
+    pruebas = ["ana@mail.com", "a@b.co", "ana@mail", "@mail.com",
+               "ana@@x.com", "ana@.com", "ana@mail.c0m"]
+    for correo_str in pruebas:
+        clases = a_clases(correo_str)
+        print(f"  {correo_str:16} (clases: {clases:10}) -> {correo.acepta(clases)}")
+    print()
+
+    # ---------------------------------------------------------------- #
+    # Ejemplo 3: usar delta como FUNCIÓN en vez de dict.
+    #   Lenguaje: cadenas binarias cuyo valor es divisible por 3.
+    #   El estado es el resto (mod 3) del número leído hasta ahora.
+    # ---------------------------------------------------------------- #
+    def delta_mod3(estado, simbolo):
+        # estado in {"r0","r1","r2"} representa el resto actual
+        resto = int(estado[1])
+        bit = int(simbolo)
+        nuevo = (resto * 2 + bit) % 3      # al leer un bit, el número se duplica y suma el bit
+        return f"r{nuevo}"
+
+    div3 = AFD(
+        Q={"r0", "r1", "r2"},
+        Sigma={"0", "1"},
+        delta=delta_mod3,
+        q0="r0",
+        F={"r0"},
+    )
+
+    print("=== Ejemplo 3: binario divisible por 3 (delta como función) ===")
+    for w in ["0", "11", "110", "1001", "101"]:   # 0,3,6,9,5 en decimal
+        valor = int(w, 2)
+        print(f"  {w!r:6} (= {valor:2}) -> {div3.acepta(w)}")
+    print()
+
+    # ---------------------------------------------------------------- #
+    # Ejemplo 4: traza paso a paso (como la tabla que hacemos a mano)
+    # ---------------------------------------------------------------- #
+    print("=== Ejemplo 4: traza del correo 'a@b.co' ===")
+    correo.traza(a_clases("a@b.co"))
+    correo.traza(a_clases("ana@mail"))
