@@ -1,5 +1,15 @@
 # Teoría de la Computación
 
+![Python](https://img.shields.io/badge/Python-3-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Java](https://img.shields.io/badge/Java-16%2B-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-Funcional-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-Eventos-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![RxJava](https://img.shields.io/badge/RxJava-3.1.9-B7178C?style=for-the-badge&logo=reactivex&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-Pre--T3-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
+![Pure Data](https://img.shields.io/badge/Pure%20Data-Visual-5C2D91?style=for-the-badge)
+![Teoría](https://img.shields.io/badge/Teor%C3%ADa-AFD%20%2B%20Pila%20%2B%20Regex%20%2B%20Lambda-244C5A?style=for-the-badge)
+![Estado](https://img.shields.io/badge/Estado-Finalizado-brightgreen?style=for-the-badge)
+
 Ejercicios del curso, desde autómatas y expresiones regulares hasta programación funcional, reactiva y orientada a eventos.
 
 | # | Tema | Carpeta | Lenguaje |
@@ -12,6 +22,7 @@ Ejercicios del curso, desde autómatas y expresiones regulares hasta programaci�
 | 6 | [Programación funcional](#6-programación-funcional) | `PrograFuncional/`, `Pre-T2/js/` | JavaScript |
 | 7 | [Programación orientada a eventos](#7-programación-orientada-a-eventos) | `Eventos/` | TypeScript |
 | 8 | [Programación reactiva](#8-programación-reactiva) | `Reactiva/`, `Pre-T3/` | Java |
+| 9 | [Programación visual](#9-programación-visual) | `pd/`, `Pre-T2/pd/` | Pure Data |
 
 ## Requisitos
 
@@ -20,6 +31,7 @@ Ejercicios del curso, desde autómatas y expresiones regulares hasta programaci�
 - Node.js y npm, solo para recompilar `Eventos/`
 - Java 16 o superior para `Reactiva/`
 - Maven para `Pre-T3/`
+- Pure Data para `pd/` y `Pre-T2/pd/`
 
 Todos los comandos parten de la raíz del repositorio.
 
@@ -211,3 +223,17 @@ cd Pre-T3
 mvn compile exec:java -Dexec.mainClass=tc.Main
 ```
 
+## 9. Programación visual
+
+**Problema:** al pulsar `inicio`, encender tres luces en secuencia cíclica: A → B → C → A…
+
+El mismo patch está en `pd/` y en `Pre-T2/pd/`:
+
+- `metro 500` emite un pulso cada 500 ms.
+- `f` y `+ 1` forman un contador.
+- `mod 3` reduce la cuenta a 0, 1 o 2.
+- `select 0 1 2` activa la luz que corresponde.
+
+```bash
+pd pd/programa.pd
+```
